@@ -39,6 +39,11 @@ curl -fsSL https://github.com/syscl/NoLive/releases/latest/download/install.sh |
 nolive grant
 ```
 
+If most files are dimmed, press **Shift–Command–G**, paste
+`~/Library/Preferences/com.apple.universalaccess.plist`, press **Return**, then click **Allow Access**.
+If prompted for Control Center access, select the **Preferences** folder in
+`~/Library/Group Containers/group.com.apple.controlcenter/Library/`.
+
 <details>
 <summary>Install with Homebrew</summary>
 

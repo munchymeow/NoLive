@@ -367,7 +367,10 @@ static BOOL request_universalaccess_write_via_ui(void) {
     panel.showsHiddenFiles = YES;
     panel.directoryURL = prefsDir;
     panel.title = @"Allow Hiding Protection Override Live Activities";
-    panel.message = @"Select “com.apple.universalaccess.plist” (type its name to jump straight to it) so NoLive can opt apps out of Live Activities without Full Disk Access.";
+    panel.message = [NSString stringWithFormat:
+        @"To hide Protection Override Live Activities without Full Disk Access, select the file below. "
+         "Press ⇧⌘G, enter the path, then press Return.\n%@",
+        plistURL.path.stringByAbbreviatingWithTildeInPath];
     panel.prompt = @"Allow Access";
 
     [NSApp activateIgnoringOtherApps:YES];
