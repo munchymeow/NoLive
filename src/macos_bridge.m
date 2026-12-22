@@ -246,6 +246,13 @@ static NSDictionary<NSString *, NSString *> *collect_detected_clients(BOOL resol
 @end
 
 @implementation NoLiveTargetPathPanelDelegate
+- (void)copyPath:(id)sender {
+    (void)sender;
+    NSPasteboard *pasteboard = NSPasteboard.generalPasteboard;
+    [pasteboard clearContents];
+    [pasteboard setString:self.allowedPath.stringByAbbreviatingWithTildeInPath forType:NSPasteboardTypeString];
+}
+
 - (BOOL)panel:(id)sender shouldEnableURL:(NSURL *)url {
     (void)sender;
     if (!url || !self.allowedPath) return NO;
@@ -355,7 +362,8 @@ static BOOL request_universalaccess_write_via_ui(void) {
     NSURL *plistURL = [NSURL fileURLWithPath:plistPath isDirectory:NO].URLByStandardizingPath;
     NSURL *prefsDir = [plistURL URLByDeletingLastPathComponent];
 
-    NoLiveTargetPathPanelDelegate *delegate = [[NoLiveTargetPathPanelDelegate alloc] init];
+    // Both the panel delegate and the button target are weak references.
+    NS_VALID_UNTIL_END_OF_SCOPE NoLiveTargetPathPanelDelegate *delegate = [[NoLiveTargetPathPanelDelegate alloc] init];
     delegate.allowedPath = plistURL.path;
 
     NSOpenPanel *panel = [NSOpenPanel openPanel];
@@ -367,11 +375,13 @@ static BOOL request_universalaccess_write_via_ui(void) {
     panel.showsHiddenFiles = YES;
     panel.directoryURL = prefsDir;
     panel.title = @"Allow Hiding Protection Override Live Activities";
-    panel.message = [NSString stringWithFormat:
-        @"To hide Protection Override Live Activities without Full Disk Access, select the file below. "
-         "Press ⇧⌘G, enter the path, then press Return.\n%@",
-        plistURL.path.stringByAbbreviatingWithTildeInPath];
+    panel.message = @"Select “com.apple.universalaccess.plist”. Other files are intentionally dimmed.\n"
+                     "To jump to it, click Copy Path, then press ⇧⌘G, ⌘V and Return.";
     panel.prompt = @"Allow Access";
+    NSButton *copyPath = [NSButton buttonWithTitle:@"Copy Path" target:delegate action:@selector(copyPath:)];
+    [copyPath sizeToFit];
+    panel.accessoryView = copyPath;
+    panel.accessoryViewDisclosed = YES;
 
     [NSApp activateIgnoringOtherApps:YES];
     NSModalResponse response = [panel runModal];
