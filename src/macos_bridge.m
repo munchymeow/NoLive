@@ -1986,6 +1986,18 @@ bool nolive_request_required_access(void) {
     @autoreleasepool {
         NSApplication *app = [NSApplication sharedApplication];
         [app setActivationPolicy:NSApplicationActivationPolicyAccessory];
+        // The grant helper has no MainMenu.nib. Give Go to Folder its editing shortcuts.
+        if (!app.mainMenu) {
+            NSMenu *main = [NSMenu new];
+            [main addItemWithTitle:@"" action:NULL keyEquivalent:@""].submenu = [NSMenu new];
+            NSMenu *edit = [[NSMenu alloc] initWithTitle:@"Edit"];
+            [edit addItemWithTitle:@"Cut" action:@selector(cut:) keyEquivalent:@"x"];
+            [edit addItemWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@"c"];
+            [edit addItemWithTitle:@"Paste" action:@selector(paste:) keyEquivalent:@"v"];
+            [edit addItemWithTitle:@"Select All" action:@selector(selectAll:) keyEquivalent:@"a"];
+            [main addItemWithTitle:@"Edit" action:NULL keyEquivalent:@""].submenu = edit;
+            app.mainMenu = main;
+        }
         BOOL uaOK = request_universalaccess_write_via_ui();
         BOOL ccOK = request_controlcenter_access_via_ui();
         return (uaOK && ccOK) ? true : false;
